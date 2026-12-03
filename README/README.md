@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Data Digger - animated banner" width="100%"/>
+  <img src="banner.svg" alt="Data Digger - animated banner" width="100%"/>
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@ primary keys and foreign keys.
 ## Program Flow
 
 <p align="center">
-  <img src="assets/workflow.svg" alt="Animated workflow of the Data Digger program" width="100%"/>
+  <img src="workflow.svg" alt="Animated workflow of the Data Digger program" width="100%"/>
 </p>
 
 A static version of the full flow chart is available in [`Data_Digger_Flowchart.pdf`](Data_Digger_Flowchart.pdf).
@@ -30,7 +30,7 @@ A static version of the full flow chart is available in [`Data_Digger_Flowchart.
 ## Database Design
 
 <p align="center">
-  <img src="assets/er-diagram.svg" alt="Animated ER diagram" width="100%"/>
+  <img src="er-diagram.svg" alt="Animated ER diagram" width="100%"/>
 </p>
 
 | Table | Columns |
@@ -144,15 +144,16 @@ The complete, runnable version of every query is in [`data_digger.sql`](data_dig
 ## Project Structure
 
 ```
-data-digger/
-|-- assets/
-|   |-- banner.svg            # animated header
-|   |-- workflow.svg          # animated program flow
-|   `-- er-diagram.svg        # animated ER diagram
-|-- data_digger.sql           # all tables, data and queries
-|-- Data_Digger_Flowchart.pdf # static flow chart
-`-- README.md
+README/
+|-- README.md
+|-- banner.svg                # animated header
+|-- workflow.svg              # animated program flow
+`-- er-diagram.svg            # animated ER diagram
 ```
+
+> Keep `README.md` and the three `.svg` files in the same folder so the images load.
+> `data_digger.sql` and `Data_Digger_Flowchart.pdf` go in the same folder as well
+> (or update the two links above to where you uploaded them).
 
 ---
 
