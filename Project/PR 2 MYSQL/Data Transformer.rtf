@@ -1,0 +1,285 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fnil\fcharset0 .AppleSystemUIFontMonospaced-Regular;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab560
+\pard\pardeftab560\slleading20\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 Last login: Fri Dec 18 20:42:48 on console\
+vedgabani@Veds-MacBook-Air ~ % sudo /usr/local/mysql/support-files/mysql.server start\
+Password:\
+Starting MySQL\
+ SUCCESS! \
+vedgabani@Veds-MacBook-Air ~ % mysql -u root -p\
+\
+Enter password: \
+Welcome to the MySQL monitor.  Commands end with ; or \\g.\
+Your MySQL connection id is 9\
+Server version: 9.7.4 MySQL Community Server - GPL\
+\
+Copyright (c) 2000, 2026, Oracle and/or its affiliates.\
+\
+Oracle is a registered trademark of Oracle Corporation and/or its\
+affiliates. Other names may be trademarks of their respective\
+owners.\
+\
+Type 'help;' or '\\h' for help. Type '\\c' to clear the current input statement.\
+\
+mysql> CREATE DATABASE IF NOT EXISTS data_transformer;\
+Query OK, 1 row affected (0.002 sec)\
+\
+mysql> USE data_transformer;\
+Database changed\
+mysql> CREATE TABLE customers (\
+    -> customer_id INT PRIMARY KEY,\
+    -> first_name VARCHAR(50),\
+    -> last_name VARCHAR(50),\
+    -> email VARCHAR(100),\
+    -> registration_date DATE\
+    -> );\
+Query OK, 0 rows affected (0.008 sec)\
+\
+mysql> CREATE TABLE orders (\
+    -> order_id,\
+    -> customer_id INT,\
+    -> order_date DATE,\
+    -> total_amount DECIMAL(10,2)\
+    -> );\
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ',\
+customer_id INT,\
+order_date DATE,\
+total_amount DECIMAL(10,2)\
+)' at line 2\
+mysql> CREATE TABLE orders (\
+    -> order_id INT PRIMARY KEY,\
+    -> customer_id INT,\
+    -> order_date DATE,\
+    -> total_amount DECIMAL(10,2)\
+    -> );\
+Query OK, 0 rows affected (0.007 sec)\
+\
+mysql> CREATE TABLE employees (\
+    -> employee_id INT PRIMARY KEY,\
+    -> first_name VARCHAR(50),\
+    -> last_name VARCHAR(50),\
+    -> department VARCHAR(50),\
+    -> hire_date DATE,\
+    -> salary DECIMAL(10,2)\
+    -> );\
+Query OK, 0 rows affected (0.006 sec)\
+\
+mysql> INSERT INTO customers VALUES\
+    -> (1, 'John', 'Doe',   'john.doe@email.com',   '2022-03-15'),\
+    -> (2, 'Jane', 'Smith', 'jane.smith@email.com', '2021-11-02');\
+Query OK, 2 rows affected (0.010 sec)\
+Records: 2  Duplicates: 0  Warnings: 0\
+\
+mysql> INSERT INTO orders VALUES\
+    -> (101, 1, '2023-07-01', 150.50),\
+    -> (102, 2, '2023-07-03', 200.75);\
+Query OK, 2 rows affected (0.004 sec)\
+Records: 2  Duplicates: 0  Warnings: 0\
+\
+mysql> INSERT INTO employees VALUES\
+    -> (1, 'Mark',  'Johnson', 'Sales', '2020-01-15', 50000.00),\
+    -> (2, 'Susan', 'Lee',     'HR',    '2021-03-20', 55000.00);\
+Query OK, 2 rows affected (0.005 sec)\
+Records: 2  Duplicates: 0  Warnings: 0\
+\
+mysql> SELECT o.order_id, o.order_date, o.total_amount,\
+    -> c.customer_id, c.first_name, c.last_name, c.email\
+    -> FROM orders o\
+    -> INNER JOIN customers c ON o.customer_id = c.customer_id;\
++----------+------------+--------------+-------------+------------+-----------+----------------------+\
+| order_id | order_date | total_amount | customer_id | first_name | last_name | email                |\
++----------+------------+--------------+-------------+------------+-----------+----------------------+\
+|      101 | 2023-07-01 |       150.50 |           1 | John       | Doe       | john.doe@email.com   |\
+|      102 | 2023-07-03 |       200.75 |           2 | Jane       | Smith     | jane.smith@email.com |\
++----------+------------+--------------+-------------+------------+-----------+----------------------+\
+2 rows in set (0.000 sec)\
+\
+mysql> SELECT c.customer_id, c.first_name, c.last_name,\
+    -> o.order_id, o.order_date, o.total_amount\
+    -> FROM customers c\
+    -> LEFT JOIN orders o ON c.customer_id = o.customer_id;\
++-------------+------------+-----------+----------+------------+--------------+\
+| customer_id | first_name | last_name | order_id | order_date | total_amount |\
++-------------+------------+-----------+----------+------------+--------------+\
+|           1 | John       | Doe       |      101 | 2023-07-01 |       150.50 |\
+|           2 | Jane       | Smith     |      102 | 2023-07-03 |       200.75 |\
++-------------+------------+-----------+----------+------------+--------------+\
+2 rows in set (0.000 sec)\
+\
+mysql> SELECT o.order_id, o.order_date, o.total_amount,\
+    -> c.customer_id, c.first_name, c.last_name\
+    -> FROM customers c\
+    -> RIGHT JOIN orders o ON c.customer_id = o.customer_id;\
++----------+------------+--------------+-------------+------------+-----------+\
+| order_id | order_date | total_amount | customer_id | first_name | last_name |\
++----------+------------+--------------+-------------+------------+-----------+\
+|      101 | 2023-07-01 |       150.50 |           1 | John       | Doe       |\
+|      102 | 2023-07-03 |       200.75 |           2 | Jane       | Smith     |\
++----------+------------+--------------+-------------+------------+-----------+\
+2 rows in set (0.001 sec)\
+\
+mysql> SELECT c.customer_id, c.first_name, c.last_name,\
+    -> o.order_id, o.order_date, o.total_amount\
+    -> FROM customers c\
+    -> LEFT JOIN orders o ON c.customer_id = o.customer_id\
+    -> UNION\
+    -> SELECT c.customer_id, c.first_name, c.last_name,\
+    -> o.order_id, o.order_date, o.total_amount\
+    -> FROM customers c\
+    -> RIGHT JOIN orders o ON c.customer_id = o.customer_id;\
++-------------+------------+-----------+----------+------------+--------------+\
+| customer_id | first_name | last_name | order_id | order_date | total_amount |\
++-------------+------------+-----------+----------+------------+--------------+\
+|           1 | John       | Doe       |      101 | 2023-07-01 |       150.50 |\
+|           2 | Jane       | Smith     |      102 | 2023-07-03 |       200.75 |\
++-------------+------------+-----------+----------+------------+--------------+\
+2 rows in set (0.002 sec)\
+\
+mysql> SELECT DISTINCT c.customer_id, c.first_name, c.last_name\
+    -> FROM customers c\
+    -> JOIN orders o ON c.customer_id = o.customer_id\
+    -> WHERE o.total_amount > (SELECT AVG(total_amount) FROM orders);\
++-------------+------------+-----------+\
+| customer_id | first_name | last_name |\
++-------------+------------+-----------+\
+|           2 | Jane       | Smith     |\
++-------------+------------+-----------+\
+1 row in set (0.006 sec)\
+\
+mysql> \
+mysql> -- 6. Employees with salaries above the average salary\
+Query OK, 0 rows affected (0.000 sec)\
+\
+mysql> SELECT employee_id, first_name, last_name, salary\
+    -> FROM employees\
+    -> WHERE salary > (SELECT AVG(salary) FROM employees);\
++-------------+------------+-----------+----------+\
+| employee_id | first_name | last_name | salary   |\
++-------------+------------+-----------+----------+\
+|           2 | Susan      | Lee       | 55000.00 |\
++-------------+------------+-----------+----------+\
+1 row in set (0.000 sec)\
+\
+mysql> SELECT order_id, order_date,\
+    -> YEAR(order_date)  AS order_year,\
+    -> MONTH(order_date) AS order_month\
+    -> FROM orders;\
++----------+------------+------------+-------------+\
+| order_id | order_date | order_year | order_month |\
++----------+------------+------------+-------------+\
+|      101 | 2023-07-01 |       2023 |           7 |\
+|      102 | 2023-07-03 |       2023 |           7 |\
++----------+------------+------------+-------------+\
+2 rows in set (0.003 sec)\
+\
+mysql> SELECT order_id, order_date,\
+    -> DATEDIFF(CURDATE(), order_date) AS days_since_order\
+    -> FROM orders;\
++----------+------------+------------------+\
+| order_id | order_date | days_since_order |\
++----------+------------+------------------+\
+|      101 | 2023-07-01 |             1267 |\
+|      102 | 2023-07-03 |             1265 |\
++----------+------------+------------------+\
+2 rows in set (0.003 sec)\
+\
+mysql> SELECT order_id,\
+    -> DATE_FORMAT(order_date, '%d-%b-%Y') AS formatted_date\
+    -> FROM orders;\
++----------+----------------+\
+| order_id | formatted_date |\
++----------+----------------+\
+|      101 | 01-Jul-2023    |\
+|      102 | 03-Jul-2023    |\
++----------+----------------+\
+2 rows in set (0.000 sec)\
+\
+mysql> SELECT customer_id,\
+    -> CONCAT(first_name, ' ', last_name) AS full_name\
+    -> FROM customers;\
++-------------+------------+\
+| customer_id | full_name  |\
++-------------+------------+\
+|           1 | John Doe   |\
+|           2 | Jane Smith |\
++-------------+------------+\
+2 rows in set (0.003 sec)\
+\
+mysql> SELECT customer_id, first_name,\
+    -> REPLACE(first_name, 'John', 'Jonathan') AS updated_first_name\
+    -> FROM customers;\
++-------------+------------+--------------------+\
+| customer_id | first_name | updated_first_name |\
++-------------+------------+--------------------+\
+|           1 | John       | Jonathan           |\
+|           2 | Jane       | Jane               |\
++-------------+------------+--------------------+\
+2 rows in set (0.000 sec)\
+\
+mysql> SELECT customer_id,\
+    -> UPPER(first_name) AS first_name_upper,\
+    -> LOWER(last_name)  AS last_name_lower\
+    -> FROM customers;\
++-------------+------------------+-----------------+\
+| customer_id | first_name_upper | last_name_lower |\
++-------------+------------------+-----------------+\
+|           1 | JOHN             | doe             |\
+|           2 | JANE             | smith           |\
++-------------+------------------+-----------------+\
+2 rows in set (0.003 sec)\
+\
+mysql> SELECT customer_id,\
+    -> TRIM(email) AS clean_email\
+    -> FROM customers;\
++-------------+----------------------+\
+| customer_id | clean_email          |\
++-------------+----------------------+\
+|           1 | john.doe@email.com   |\
+|           2 | jane.smith@email.com |\
++-------------+----------------------+\
+2 rows in set (0.001 sec)\
+\
+mysql> SELECT order_id, order_date, total_amount,\
+    -> SUM(total_amount) OVER (ORDER BY order_date, order_id) AS running_total\
+    -> FROM orders;\
++----------+------------+--------------+---------------+\
+| order_id | order_date | total_amount | running_total |\
++----------+------------+--------------+---------------+\
+|      101 | 2023-07-01 |       150.50 |        150.50 |\
+|      102 | 2023-07-03 |       200.75 |        351.25 |\
++----------+------------+--------------+---------------+\
+2 rows in set (0.004 sec)\
+\
+mysql> SELECT order_id, total_amount,\
+    -> RANK() OVER (ORDER BY total_amount DESC) AS amount_rank\
+    -> FROM orders;\
++----------+--------------+-------------+\
+| order_id | total_amount | amount_rank |\
++----------+--------------+-------------+\
+|      102 |       200.75 |           1 |\
+|      101 |       150.50 |           2 |\
++----------+--------------+-------------+\
+2 rows in set (0.003 sec)\
+\
+mysql> SELECT employee_id, first_name, last_name, salary,\
+    -> CASE\
+    -> WHEN salary >= 55000 THEN 'High'\
+    -> WHEN salary >= 50000 THEN 'Medium'\
+    -> ELSE 'Low'\
+    -> END AS salary_category\
+    -> FROM employees;\
++-------------+------------+-----------+----------+-----------------+\
+| employee_id | first_name | last_name | salary   | salary_category |\
++-------------+------------+-----------+----------+-----------------+\
+|           1 | Mark       | Johnson   | 50000.00 | Medium          |\
+|           2 | Susan      | Lee       | 55000.00 | High            |\
++-------------+------------+-----------+----------+-----------------+\
+2 rows in set (0.000 sec)\
+\
+mysql> \
+}
